@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 14 — Instagram Bans &amp; How to Get Your Account Back</title>
+<style>
+  :root{
+    --bg:#0A0A0A;
+    --card:#161616;
+    --card-border:#2A2A2A;
+    --text:#F5F5F5;
+    --text-dim:#8A8A8A;
+    --accent:#FF2D78;
+    --danger:#FF6B5E;
+    --warn:#FFB84D;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 6vw;
+    border-bottom:1px solid var(--card-border);
+    position:sticky;
+    top:0;
+    background:rgba(14,14,16,0.92);
+    backdrop-filter:blur(8px);
+    z-index:50;
+  }
+  .brand{
+    font-weight:800;
+    letter-spacing:-0.02em;
+    font-size:15px;
+  }
+  .brand span{color:var(--accent);}
+  .follow-btn{
+    background:var(--accent);
+    color:#FFFFFF;
+    font-weight:700;
+    font-size:13px;
+    padding:9px 18px;
+    border-radius:100px;
+    border:none;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .follow-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,45,120,0.35);}
+
+  /* ---------- LIVE BANNER ---------- */
+  .live-banner{
+    background:linear-gradient(90deg, rgba(255,107,94,0.12), rgba(255,45,120,0.08));
+    border-bottom:1px solid var(--card-border);
+    padding:10px 6vw;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--danger);
+    box-shadow:0 0 0 0 rgba(255,107,94,0.6);
+    animation:pulse 1.6s infinite;
+    flex-shrink:0;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,107,94,0.55);}
+    70%{box-shadow:0 0 0 8px rgba(255,107,94,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,107,94,0);}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:64px 6vw 40px;
+    max-width:980px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(32px,5.5vw,54px);
+    line-height:1.04;
+    letter-spacing:-0.02em;
+    margin:0 0 18px;
+    font-weight:800;
+  }
+  h1 em{
+    font-style:normal;
+    color:var(--accent);
+  }
+  .sub{
+    font-size:17px;
+    color:var(--text-dim);
+    max-width:620px;
+    line-height:1.5;
+  }
+
+  main{padding:0 6vw 80px;max-width:980px;}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{margin-top:64px;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;}
+  .sec-num{
+    font-size:13px;
+    font-weight:700;
+    color:var(--accent);
+    letter-spacing:0.04em;
+  }
+  h2{
+    font-size:clamp(22px,3vw,30px);
+    margin:0;
+    letter-spacing:-0.01em;
+    font-weight:800;
+  }
+  .sec-desc{color:var(--text-dim);font-size:15px;line-height:1.6;max-width:680px;margin:0 0 22px;}
+
+  /* ---------- CLARITY BLOCK ---------- */
+  .clarity-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  .clarity-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:20px;
+  }
+  .clarity-card .tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:100px;
+    margin-bottom:12px;
+  }
+  .tag.temp{background:rgba(255,184,77,0.15);color:var(--warn);}
+  .tag.disabled{background:rgba(255,107,94,0.15);color:var(--danger);}
+  .tag.shadow{background:rgba(255,45,120,0.15);color:var(--accent);}
+  .clarity-card h3{font-size:17px;margin:0 0 8px;}
+  .clarity-card p{font-size:14px;color:var(--text-dim);line-height:1.55;margin:0;}
+
+  /* ---------- WHY GRID (prevention) ---------- */
+  .why-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+  .why-item{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:16px 18px;
+    font-size:14.5px;
+    line-height:1.55;
+    display:flex;
+    gap:12px;
+  }
+  .why-item .ico{font-size:18px;flex-shrink:0;}
+  .why-item strong{display:block;color:var(--text);margin-bottom:2px;}
+  .why-item .note{color:var(--text-dim);}
+  .why-item.highlight{
+    border-color:var(--accent);
+    background:rgba(255,45,120,0.06);
+  }
+
+  /* ---------- RECOVERY STEPS ---------- */
+  .steps{display:flex;flex-direction:column;gap:0;}
+  .step{
+    display:grid;
+    grid-template-columns:48px 1fr;
+    gap:18px;
+    padding:20px 0;
+    border-bottom:1px solid var(--card-border);
+  }
+  .step:last-child{border-bottom:none;}
+  .step-num{
+    font-size:20px;
+    font-weight:800;
+    color:var(--accent);
+  }
+  .step h3{margin:0 0 6px;font-size:16px;}
+  .step p{margin:0;color:var(--text-dim);font-size:14px;line-height:1.6;}
+
+  /* ---------- PRECHECK CHECKLIST ---------- */
+  .checklist{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:6px;
+  }
+  .check-item{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:16px;
+    border-bottom:1px solid var(--card-border);
+  }
+  .check-item:last-child{border-bottom:none;}
+  .bullet-dot{
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--accent);
+    flex-shrink:0;
+    margin-top:7px;
+  }
+  .check-item strong{display:block;font-size:14.5px;margin-bottom:3px;}
+  .check-item span{font-size:13px;color:var(--text-dim);}
+
+  /* ---------- ESCALATE ---------- */
+  .escalate-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .escalate-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:20px;
+  }
+  .escalate-card .step-tag{
+    font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:10px;display:block;
+  }
+  .escalate-card h3{margin:0 0 6px;font-size:16px;}
+  .escalate-card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.55;}
+  .price-pill{
+    display:inline-block;margin-top:10px;
+    font-size:12px;font-weight:700;
+    background:rgba(255,45,120,0.1);
+    color:var(--accent);
+    padding:4px 10px;border-radius:100px;
+  }
+
+  /* ---------- DON'T DO LIST ---------- */
+  .dont-list{display:flex;flex-direction:column;gap:10px;}
+  .dont-item{
+    display:flex;gap:12px;align-items:flex-start;
+    background:rgba(255,107,94,0.06);
+    border:1px solid rgba(255,107,94,0.25);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:14.5px;
+    line-height:1.5;
+  }
+  .dont-item .x{color:var(--danger);font-weight:800;flex-shrink:0;}
+
+  /* ---------- PREV DAY LINK ---------- */
+  .prevday{
+    margin-top:64px;
+    border:1px dashed var(--card-border);
+    border-radius:16px;
+    padding:20px 24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .prevday .label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+  .prevday .title{font-size:16px;font-weight:700;}
+  .prevday .arrow{color:var(--accent);font-weight:800;font-size:18px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--card-border);
+    padding:36px 6vw 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:18px;
+  }
+  footer .left{font-size:13px;color:var(--text-dim);}
+  footer .left strong{color:var(--text);}
+
+  @media (max-width:760px){
+    .clarity-grid,.why-grid,.escalate-grid{grid-template-columns:1fr;}
+    header{padding:16px 5vw;}
+    .hero,main{padding-left:5vw;padding-right:5vw;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">marketing from scratch <span>·</span> day 14</div>
+  <a class="follow-btn" href="https://instagram.com/raashikaaaaaa" target="_blank" rel="noopener">
+    Follow @raashikaaaaaa
+  </a>
+</header>
+
+<div class="live-banner">
+  <span class="dot"></span>
+  hello hello — we're live right now, join us 👋
+</div>
+
+<div class="hero">
+  <div class="eyebrow">Marketing From Scratch · Day 14</div>
+  <h1>Your Instagram got banned.<br>Here's <em>exactly</em> what to do.</h1>
+  <p class="sub">Not every "ban" is the same ban — and the fix depends on which one you've actually got. Before you do anything, get clear on what you're dealing with, then work the recovery steps in order. Panicking and spamming the review button is how people make it worse.</p>
+</div>
+
+<main>
+
+  <!-- 1. CLARITY BLOCK -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>Before you panic — check these first</h2>
+    </div>
+    <p class="sec-desc">Three different problems get lumped together as "banned." The recovery path is different for each, so identify yours before you do anything else.</p>
+    <div class="clarity-grid">
+      <div class="clarity-card">
+        <span class="tag temp">Temporary action block</span>
+        <h3>You can log in, but actions are blocked</h3>
+        <p>You can still see your feed, but liking, commenting, following, or DMing throws an error. This is Instagram rate-limiting you, not banning you. It usually lifts on its own in 24–48 hours.</p>
+      </div>
+      <div class="clarity-card">
+        <span class="tag disabled">Disabled account</span>
+        <h3>You can't log in at all</h3>
+        <p>You see a message saying your account has been disabled for violating guidelines, or you just get an error with no explanation. This needs an actual appeal — that's the recovery flow below.</p>
+      </div>
+      <div class="clarity-card">
+        <span class="tag shadow">Shadowban</span>
+        <h3>You're logged in, nothing's "wrong" — but reach died</h3>
+        <p>No warning, no error. Your posts just stop showing up under hashtags or in non-followers' Explore. This is a reach restriction, not a ban — recovery here is behavioral, not a form to fill out.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. WHY -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>Why accounts actually get banned</h2>
+    </div>
+    <p class="sec-desc">If you know what trips the system, you can keep doing the work without tripping it again. This is the prevention mindset.</p>
+    <div class="why-grid">
+      <div class="why-item">
+        <span class="ico">🤖</span>
+        <div><strong>Third-party automation tools</strong><span class="note">Schedulers that violate ToS, auto-likers, follow/unfollow bots — anything that performs actions on your behalf outside the app.</span></div>
+      </div>
+      <div class="why-item highlight">
+        <span class="ico">💬</span>
+        <div><strong>Comment trigger words + high volume</strong><span class="note">This is the one creators miss most. If your reach is already high and you're posting comment automation (auto-replies, keyword-triggered DMs) at scale, the pattern looks identical to a bot — even when a real person's running it.</span></div>
+      </div>
+      <div class="why-item">
+        <span class="ico">⚡</span>
+        <div><strong>Posting or following too fast</strong><span class="note">A sudden spike in posting frequency or follow/unfollow actions reads as automated behavior.</span></div>
+      </div>
+      <div class="why-item">
+        <span class="ico">✉️</span>
+        <div><strong>Mass DMs in a short window</strong><span class="note">Sending the same message to many accounts in a tight timeframe is a classic spam signature.</span></div>
+      </div>
+      <div class="why-item">
+        <span class="ico">🚩</span>
+        <div><strong>Content that gets mass reported</strong><span class="note">Even if nothing's technically wrong, a sudden wave of reports can trigger an automatic review or restriction.</span></div>
+      </div>
+      <div class="why-item">
+        <span class="ico">📱</span>
+        <div><strong>Same device/IP across multiple accounts</strong><span class="note">Running several accounts from one device or network gets flagged as a bot farm pattern.</span></div>
+      </div>
+      <div class="why-item">
+        <span class="ico">🌍</span>
+        <div><strong>Logging in from too many locations, suddenly</strong><span class="note">A new city, new device, and a VPN all in the same week looks like account takeover — even when it's just you traveling.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PRECHECK -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>What you'll need before you start</h2>
+    </div>
+    <p class="sec-desc">Before you start any recovery flow, confirm you actually have what it needs. Half of failed appeals fail here, not at Meta's end.</p>
+    <div class="checklist">
+      <div class="check-item"><span class="bullet-dot"></span><div><strong>Do you remember your password?</strong><span>If not, you'll need email or phone recovery to work — confirm those first.</span></div></div>
+      <div class="check-item"><span class="bullet-dot"></span><div><strong>Which Gmail/email is linked?</strong><span>Confirm you still have access to that inbox, not just that the address is "yours."</span></div></div>
+      <div class="check-item"><span class="bullet-dot"></span><div><strong>Is your phone number still active on that SIM?</strong><span>Old numbers and swapped SIMs are the #1 reason OTP recovery silently fails.</span></div></div>
+      <div class="check-item"><span class="bullet-dot"></span><div><strong>Do you have a backup code saved?</strong><span>If you ever turned on two-factor authentication, find that backup code before you start — it skips several steps.</span></div></div>
+    </div>
+  </section>
+
+  <!-- 4. RECOVERY STEPS -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>The recovery steps, in order</h2>
+    </div>
+    <p class="sec-desc">Work down this list one step at a time. Don't skip ahead, and don't repeat a step — repeating flags you as suspicious, not patient.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><div><h3>Try logging in and read the exact error message</h3><p>The wording on that screen tells you which flow you're actually in — don't guess, read it carefully and screenshot it.</p></div></div>
+      <div class="step"><div class="step-num">02</div><div><h3>Request a review directly from the login screen</h3><p>If Instagram offers "Request Review" or "This was me," use it before trying anything else — this goes straight into Meta's queue.</p></div></div>
+      <div class="step"><div class="step-num">03</div><div><h3>Do the selfie video verification if prompted</h3><p>If asked, record the short head-turn video exactly as instructed — in good lighting, no filters, no other faces in frame.</p></div></div>
+      <div class="step"><div class="step-num">04</div><div><h3>Verify your phone number</h3><p>Confirm the OTP sent to your number. This is one of the fastest signals Meta uses to confirm you're the real owner.</p></div></div>
+      <div class="step"><div class="step-num">05</div><div><h3>Verify your email</h3><p>Same idea — confirm via the link or code sent to your linked email address.</p></div></div>
+      <div class="step"><div class="step-num">06</div><div><h3>Fill out the official Meta support form</h3><p>If in-app review doesn't resolve it, submit Meta's official "Disabled Account" support form with accurate details — no exaggeration, no copy-pasted templates.</p></div></div>
+      <div class="step"><div class="step-num">07</div><div><h3>Wait window</h3><p>Give each step 24–72 hours before trying again. Repeated, rapid attempts read as automated behavior — the exact thing that got you flagged in the first place.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 5. ESCALATE -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>If nothing works — escalate</h2>
+    </div>
+    <p class="sec-desc">Once you've genuinely exhausted the steps above and waited the proper windows, here's what's left.</p>
+    <div class="escalate-grid">
+      <div class="escalate-card">
+        <span class="step-tag">Option A</span>
+        <h3>Meta Verified support</h3>
+        <p>Meta's paid subscription (Meta Verified) includes access to a human support line for account issues — not guaranteed, but it's the closest thing to priority support Meta currently offers.</p>
+        <span class="price-pill">~$11.99–$14.99/month, varies by country</span>
+      </div>
+      <div class="escalate-card">
+        <span class="step-tag">Option B</span>
+        <h3>Create a new account &amp; ask people to tag @meta</h3>
+        <p>Post about the situation from a backup or new account, and ask your community to tag Meta's official account. Public visibility sometimes speeds up manual review.</p>
+      </div>
+      <div class="escalate-card">
+        <span class="step-tag">Option C</span>
+        <h3>DM Meta's official support accounts</h3>
+        <p>Send a calm, factual DM (not a wall of caps-lock) explaining the issue, your username, and the steps you've already tried.</p>
+      </div>
+      <div class="escalate-card">
+        <span class="step-tag">Option D</span>
+        <h3>Report it via Facebook instead</h3>
+        <p>Since Meta owns both platforms, routing an appeal through Facebook's support form sometimes gets picked up faster than the Instagram-side queue.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. DON'T -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2>Don't do this while banned</h2>
+    </div>
+    <p class="sec-desc">These don't speed up recovery — they actively work against you.</p>
+    <div class="dont-list">
+      <div class="dont-item"><span class="x">✕</span><span>Spamming the "request review" button — submitting it repeatedly resets you to the back of the queue, it doesn't push you forward.</span></div>
+      <div class="dont-item"><span class="x">✕</span><span>Creating a duplicate account on the same device — this is the exact bot-farm pattern that gets fresh accounts banned within hours.</span></div>
+      <div class="dont-item"><span class="x">✕</span><span>Logging in from multiple new locations while trying to recover — it adds suspicious-login signals on top of the original flag.</span></div>
+      <div class="dont-item"><span class="x">✕</span><span>Paying a random "Instagram recovery service" you found online — Meta does not work with third parties to unlock accounts, and most of these are scams.</span></div>
+      <div class="dont-item"><span class="x">✕</span><span>Changing your password, email, or 2FA settings mid-review — any account change while a review is open can restart the process.</span></div>
+    </div>
+  </section>
+
+  <div class="prevday">
+    <div>
+      <div class="label">Previous</div>
+      <div class="title">Day 13 — 7 Types of Hooks That Stop Scrolls</div>
+    </div>
+    <a href="https://rashikasurana15.github.io/7types-of-hooks/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;">
+      <span class="title" style="color:var(--accent);">Read it</span><span class="arrow">→</span>
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  <div class="left">built by <strong>@raashikaaaaaa</strong> · Marketing From Scratch · Day 14</div>
+  <a class="follow-btn" href="https://instagram.com/raashikaaaaaa" target="_blank" rel="noopener">Follow on Instagram</a>
+</footer>
+
+</body>
+</html>
